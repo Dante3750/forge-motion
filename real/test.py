@@ -61,7 +61,7 @@ person = f"{OUT}/person.png"
 PROMPT = os.environ.get("PROMPT") or (
     "photorealistic full-body photograph of a fit athletic 28-year-old man standing upright, three-quarter view "
     "turned to the left, arms relaxed at his sides, short dark brown hair, plain heather grey crew-neck t-shirt, "
-    "black training shorts, white ankle socks, grey running shoes, dark charcoal studio background with a soft "
+    "black training shorts, white ankle socks, plain grey running shoes with no logos, dark charcoal studio background with a soft "
     "spotlight on the floor, natural skin texture, sharp focus, 50mm lens, whole body visible head to feet")
 try:
     c, _ = api("black-forest-labs/FLUX.1-schnell")

@@ -13,15 +13,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q gradio_client pillow
-      - run: python real/find.py | sort -rn | tee find.txt
       - run: python real/test.py
         env:
           MOVE: squat_bw_m
+          ANIM_SPACE: alexnasa/Wan2.2-Animate-ZEROGPU
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
       - name: Save results on the real-results branch
         if: always()
         run: |
-          cp find.txt out/ 2>/dev/null; cd out && git init -q && git checkout -q -b real-results
+          cd out && git init -q && git checkout -q -b real-results
           git config user.name forge-bot && git config user.email forge-bot@users.noreply.github.com
           git add -A && git commit -qm "results ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" real-results
