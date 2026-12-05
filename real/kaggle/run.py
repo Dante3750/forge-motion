@@ -31,13 +31,13 @@ JOBS = json.load(urllib.request.urlopen(f"{RAW}/real-inputs/jobs.json"))
 log("jobs:", [j["name"] for j in JOBS])
 
 # ---- install --------------------------------------------------------------------
-open(f"{ROOT}/constraints.txt", "w").write("numpy<2.0\n")
-os.environ["PIP_CONSTRAINT"] = f"{ROOT}/constraints.txt"
 os.environ["PIP_ROOT_USER_ACTION"] = "ignore"
 sh("apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true", check=False)
 sh(f"git clone -q https://github.com/comfyanonymous/ComfyUI.git {CUI}")
-sh("pip uninstall -y -q torch torchvision torchaudio xformers 2>/dev/null; true", check=False)
-sh("pip install -q torch==2.9.0 torchvision==0.24.0 torchaudio==2.9.0 --index-url https://download.pytorch.org/whl/cu128")
+tv = sh("python -c 'import torch;print(torch.__version__)'", check=False).strip()
+log("preinstalled torch", tv)
+if not tv or tuple(int(x) for x in tv.split("+")[0].split(".")[:2]) < (2, 7):   # WanVideoWrapper needs torch >= 2.7
+    sh("pip install -q torch==2.9.0 torchvision==0.24.0 torchaudio==2.9.0 --index-url https://download.pytorch.org/whl/cu128")
 sh(f"cd {CUI} && pip install -q -r requirements.txt --no-deps")
 sh("pip install -q torchsde einops transformers safetensors aiohttp accelerate pyyaml opencv-python pillow scipy "
    "'imageio[ffmpeg]' huggingface_hub gguf ftfy pydantic-settings python-dotenv requests sentencepiece "
