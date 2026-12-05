@@ -72,32 +72,46 @@ except Exception:
     sys.exit(0)
 
 # ---- 3. animate -------------------------------------------------------------
-try:
-    c, info = api(os.environ.get("ANIM_SPACE") or "Wan-AI/Wan2.2-Animate")
+def summary(info):
+    for name, ep in info.get("named_endpoints", {}).items():
+        log("  endpoint", name)
+        for prm in ep.get("parameters", []):
+            t = prm.get("type", {}); enum = t.get("enum") if isinstance(t, dict) else None
+            log("    ", prm.get("parameter_name"), "|", prm.get("label"), "|", prm.get("component"),
+                "| default:", prm.get("parameter_default") if prm.get("parameter_has_default") else "-", "| choices:", enum)
+
+def try_space(space):
+    c = Client(space, token=TOKEN) if TOKEN else Client(space)
+    info = c.view_api(return_format="dict", print_info=False)
+    log(f"\n==== {space} ===="); summary(info)
     eps = info.get("named_endpoints", {})
-    # pick the endpoint that takes both an image and a video
     best = None
     for name, ep in eps.items():
-        kinds = json.dumps(ep.get("parameters", [])).lower()
-        if "video" in kinds and "image" in kinds: best = name; break
+        comps = " ".join((p.get("component") or "").lower() for p in ep.get("parameters", []))
+        if "video" in comps and "image" in comps: best = name; break
     log("using endpoint", best)
     kwargs = {}
     for prm in eps[best]["parameters"]:
-        nm = prm.get("parameter_name"); lab = (prm.get("label") or "").lower(); comp = (prm.get("component") or "").lower()
-        typ = json.dumps(prm.get("type", "")).lower()
-        if "video" in comp or "video" in lab: kwargs[nm] = {"video": handle_file(f"{OUT}/driving.mp4")}
-        elif "image" in comp or "image" in lab: kwargs[nm] = handle_file(person)
-        elif prm.get("parameter_has_default"):
-            continue
-        elif "radio" in comp or "dropdown" in comp:
-            ch = prm.get("type", {}).get("enum") or []
-            pick = next((x for x in ch if "anim" in str(x).lower() or "move" in str(x).lower()), ch[0] if ch else None)
-            kwargs[nm] = pick
-    log("call:", {k: str(v)[:80] for k, v in kwargs.items()})
+        nm = prm.get("parameter_name"); comp = (prm.get("component") or "").lower(); lab = (prm.get("label") or "").lower()
+        t = prm.get("type", {}); enum = (t.get("enum") if isinstance(t, dict) else None) or []
+        if "video" in comp: kwargs[nm] = {"video": handle_file(f"{OUT}/driving.mp4")}
+        elif "image" in comp: kwargs[nm] = handle_file(person)
+        elif "duration" in lab or "second" in lab: kwargs[nm] = 4
+        elif enum:
+            pick = next((x for x in enum if any(w in str(x).lower() for w in ("anim", "move", "motion"))), None)
+            if pick is not None: kwargs[nm] = pick
+    log("call:", {k: str(v)[:90] for k, v in kwargs.items()})
     r = c.predict(api_name=best, **kwargs)
-    p = as_file(r); log("animate result:", r)
-    shutil.copy(p, f"{OUT}/result.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/result.mp4", "-vf", "select=eq(n\\,0)+eq(n\\,8)+eq(n\\,16)+eq(n\\,24),scale=-1:480,tile=4x1",
-                    "-frames:v", "1", f"{OUT}/result_frames.png"])
-except Exception:
-    log("Animate failed:\n" + traceback.format_exc())
+    log("result:", r)
+    return as_file(r)
+
+for space in [s for s in (os.environ.get("ANIM_SPACE"), "alexnasa/Wan2.2-Animate-ZEROGPU", "hugging-apps/wan2-2-animate-2-14b") if s]:
+    try:
+        p = try_space(space)
+        if p:
+            shutil.copy(p, f"{OUT}/result.mp4")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/result.mp4", "-vf",
+                            "fps=4,scale=-1:420,tile=6x1", "-frames:v", "1", f"{OUT}/result_frames.png"])
+            log("DONE with", space); break
+    except Exception as e:
+        log(f"{space} failed: {type(e).__name__}: {str(e)[:600]}")

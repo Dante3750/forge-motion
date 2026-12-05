@@ -16,7 +16,6 @@ jobs:
       - run: python real/test.py
         env:
           MOVE: squat_bw_m
-          ANIM_SPACE: alexnasa/Wan2.2-Animate-ZEROGPU
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
       - name: Save results on the real-results branch
         if: always()
