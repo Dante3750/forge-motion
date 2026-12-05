@@ -1,0 +1,48 @@
+name: Realistic demos on Kaggle GPU
+on:
+  push:
+    branches: [real-test]
+    paths: ["real/kaggle/**", "real/make_person.py", "real/jobs.json", ".github/workflows/real-kaggle.yml"]
+  workflow_dispatch:
+concurrency: { group: real-kaggle, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q "kaggle>=1.8" gradio_client pillow
+      - name: Make the trainer photos and publish inputs
+        run: |
+          mkdir -p inp && cp real/jobs.json inp/
+          for p in $(python -c "import json;print(' '.join(sorted({j['person'] for j in json.load(open('real/jobs.json'))})))"); do
+            python real/make_person.py "inp/$p"
+          done
+          cd inp && git init -q && git checkout -q -b real-inputs
+          git config user.name forge-bot && git config user.email forge-bot@users.noreply.github.com
+          git add -A && git commit -qm "inputs ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" real-inputs
+      - name: Start the Kaggle run
+        run: kaggle kernels push -p real/kaggle 2>&1 | tee push.txt
+      - name: Wait for it to finish
+        run: |
+          for i in $(seq 1 320); do
+            s=$(kaggle kernels status himanshuforge/forge-real-animate 2>&1 | tail -1); echo "$(date -u +%H:%M) $s"
+            case "$s" in *COMPLETE*|*complete*|*ERROR*|*error*|*CANCEL*|*cancel*) break;; esac
+            sleep 60
+          done
+      - name: Collect results
+        if: always()
+        run: |
+          mkdir -p res && kaggle kernels output himanshuforge/forge-real-animate -p res 2>&1 | tail -5 || true
+          cp push.txt res/ 2>/dev/null || true
+          find res -name '*.log' -size +2M -delete
+          cd res && git init -q && git checkout -q -b real-kaggle-results
+          git config user.name forge-bot && git config user.email forge-bot@users.noreply.github.com
+          git add -A && git commit -qm "kaggle results ${{ github.run_number }}" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" real-kaggle-results
