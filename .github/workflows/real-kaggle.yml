@@ -30,7 +30,7 @@ jobs:
       - name: Start the Kaggle run
         run: |
           set -o pipefail
-          kaggle kernels push -p real/kaggle 2>&1 | tee push.txt
+          kaggle kernels push -p real/kaggle --accelerator "${ACCEL:-NvidiaTeslaP100}" 2>&1 | tee push.txt
           grep -qi "error" push.txt && exit 1 || true
       - name: Wait for it to finish
         run: |
