@@ -56,7 +56,8 @@ for name, url in nodes.items():
     if os.path.exists(f"{d}/requirements.txt"):
         sh(f"pip install -q -r {d}/requirements.txt", check=False)
 sh("python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'")
-sh("pip install -q gfpgan basicsr facexlib", check=False)
+sh("pip install -q addict future lmdb scikit-image yapf filterpy numba tqdm", check=False)
+sh("pip install -q --no-deps basicsr facexlib gfpgan", check=False)
 sh("sed -i 's/torchvision.transforms.functional_tensor/torchvision.transforms.functional/' "
    "$(python -c 'import basicsr,os;print(os.path.dirname(basicsr.__file__))')/data/degradations.py", check=False)
 sh(f"wget -q -O {ROOT}/GFPGANv1.4.pth https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth", check=False)
@@ -151,7 +152,7 @@ print("faces repaired in", hit, "of", len(fs), "frames")
 """
 
 def polish(raw, final):
-    """Repair the face in every frame (GFPGAN), then smooth 16 -> 32 frames a second."""
+    """Repair the face in every frame (GFPGAN) and enlarge to 960px. (Frame smoothing smeared fast moves, so it is off.)"""
     a, b = f"{ROOT}/pa", f"{ROOT}/pb"
     for d in (a, b): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     sh(f"ffmpeg -y -loglevel error -i {raw} {a}/%04d.png")
@@ -163,7 +164,7 @@ def polish(raw, final):
         ok = r.returncode == 0 and len(os.listdir(b)) == len(os.listdir(a))
     frames = b if ok else a
     sh(f"ffmpeg -y -loglevel error -framerate 16 -i {frames}/%04d.png -vf "
-       f"'scale=960:-2:flags=lanczos,minterpolate=fps=32:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' "
+       f"'scale=960:-2:flags=lanczos' "
        f"-c:v libx264 -pix_fmt yuv420p -crf 17 -preset veryfast {final}", check=False)
     if not os.path.exists(final): shutil.copy(raw, final)
 
