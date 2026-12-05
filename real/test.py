@@ -105,13 +105,26 @@ def try_space(space):
     log("result:", r)
     return as_file(r)
 
-for space in [s for s in (os.environ.get("ANIM_SPACE"), "alexnasa/Wan2.2-Animate-ZEROGPU", "hugging-apps/wan2-2-animate-2-14b") if s]:
+def run(space, api_name, **kw):
+    c = Client(space, token=TOKEN) if TOKEN else Client(space)
+    log(f"-> {space} {api_name} {[(k, str(v)[:60]) for k, v in kw.items()]}")
+    r = c.predict(api_name=api_name, **kw)
+    log("   result:", str(r)[:300])
+    return as_file(r)
+
+V = lambda path: {"video": handle_file(path)}
+tries = [
+    ("hugging-apps/wan2-2-animate-2-14b", "/animate", dict(image=handle_file(person), driving_video=V(f"{OUT}/driving.mp4"), prompt="a man doing a bodyweight squat", max_seconds=2.0)),
+    ("alexnasa/Wan2.2-Animate-ZEROGPU", "/animate_scene", dict(input_video=V(f"{OUT}/driving.mp4"), max_duration_s=2, edited_frame=handle_file(person))),
+    ("alexnasa/Wan2.2-Animate-ZEROGPU", "/animate_scene", dict(input_video=V(f"{OUT}/driving.mp4"), max_duration_s=2, edited_frame=handle_file(person), rc_str="Character Swap", resolution_choice="Low Res")),
+]
+for space, ep, kw in tries:
     try:
-        p = try_space(space)
+        p = run(space, ep, **kw)
         if p:
             shutil.copy(p, f"{OUT}/result.mp4")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/result.mp4", "-vf",
                             "fps=4,scale=-1:420,tile=6x1", "-frames:v", "1", f"{OUT}/result_frames.png"])
             log("DONE with", space); break
     except Exception as e:
-        log(f"{space} failed: {type(e).__name__}: {str(e)[:600]}")
+        log(f"   failed: {type(e).__name__}: {str(e)[:400]}")
