@@ -122,7 +122,9 @@ def make_driving(move, seconds, path):
     d = f"{ROOT}/fr_{move}"; os.makedirs(d, exist_ok=True)
     need = int(seconds * 16) + 1
     for i in range(need): frames[i % len(frames)].save(f"{d}/{i:04d}.png")
-    sh(f"ffmpeg -y -loglevel error -framerate 16 -i {d}/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 14 {path}")
+    # the workflow also reads the clip's sound, so give it a silent track
+    sh(f"ffmpeg -y -loglevel error -framerate 16 -i {d}/%04d.png -f lavfi -i anullsrc=r=44100:cl=stereo "
+       f"-c:v libx264 -pix_fmt yuv420p -crf 14 -c:a aac -shortest {path}")
 
 def run_job(j):
     name = j["name"]; sec = float(j.get("seconds", 4))
