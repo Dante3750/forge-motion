@@ -33,7 +33,7 @@ log("jobs:", [j["name"] for j in JOBS])
 # ---- install --------------------------------------------------------------------
 os.environ["PIP_ROOT_USER_ACTION"] = "ignore"
 sh("apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true", check=False)
-sh(f"git clone -q https://github.com/comfyanonymous/ComfyUI.git {CUI}")
+if not os.path.exists(CUI): sh(f"git clone -q https://github.com/comfyanonymous/ComfyUI.git {CUI}")
 tv = sh("python -c 'import torch;print(torch.__version__)'", check=False).strip()
 log("preinstalled torch", tv)
 if not tv or tuple(int(x) for x in tv.split("+")[0].split(".")[:2]) < (2, 7):   # WanVideoWrapper needs torch >= 2.7
@@ -51,6 +51,7 @@ nodes = {
 }
 for name, url in nodes.items():
     d = f"{CUI}/custom_nodes/{name}"
+    if os.path.exists(d): continue
     sh(f"git clone -q {url} {d}")
     if os.path.exists(f"{d}/requirements.txt"):
         sh(f"pip install -q -r {d}/requirements.txt", check=False)
