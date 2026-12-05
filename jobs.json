@@ -1,4 +1,4 @@
 [
-  {"name": "squat_bw_m", "move": "squat_bw_m", "person": "man_2.png", "seconds": 4, "width": 640, "steps": 8, "seed": 777,
+  {"name": "squat_bw_m", "move": "squat_bw_m", "person": "man_2.png", "seconds": 4, "width": 576, "steps": 8, "seed": 777,
    "prompt": "a fit man doing a slow controlled bodyweight squat with arms forward in a dark studio, realistic, natural smooth motion, detailed face"}
 ]
