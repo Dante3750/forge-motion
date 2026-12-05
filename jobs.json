@@ -1,6 +1,4 @@
 [
-  {"name": "lunge_m", "move": "lunge_m", "person": "man_2.png", "seconds": 4, "width": 576, "steps": 8, "seed": 777,
-   "prompt": "a fit man doing slow controlled bodyweight forward lunges in a dark studio, realistic, natural smooth motion, detailed face"},
-  {"name": "curl_db_m", "move": "curl_db_m", "person": "man_2.png", "seconds": 4, "width": 576, "steps": 8, "seed": 777,
-   "prompt": "a fit man doing slow controlled dumbbell bicep curls holding a dumbbell in each hand in a dark studio, realistic, natural smooth motion, detailed face"}
+  {"name": "lunge_m20", "move": "lunge_m", "person": "man_2.png", "seconds": 4, "width": 576, "steps": 20, "seed": 777,
+   "prompt": "a fit man doing slow controlled bodyweight forward lunges in a dark studio, realistic, natural smooth motion, detailed face"}
 ]
