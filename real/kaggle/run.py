@@ -148,7 +148,14 @@ def run_job(j):
         if pid not in h: continue
         st = h[pid].get("status", {})
         if st.get("status_str") == "error":
-            log("job error:", json.dumps(st)[:3000]); return False
+            for kind, m in st.get("messages", []):
+                if kind == "execution_error":
+                    msg = f"node {m.get('node_id')} {m.get('node_type')}: {m.get('exception_type')}: {m.get('exception_message')}"
+                    tb = "".join(m.get("traceback", [])[-6:])
+                    for chunk in (msg + "\n" + tb).replace("\\n", "\n").split("\n"):
+                        for i in range(0, len(chunk), 90):
+                            log("  ERR", chunk[i:i + 90])
+            return False
         for o in h[pid]["outputs"].values():
             for v in o.get("gifs", []):
                 src = f"{CUI}/output/{v['subfolder']}/{v['filename']}".replace("//", "/")
