@@ -56,6 +56,10 @@ for name, url in nodes.items():
     if os.path.exists(f"{d}/requirements.txt"):
         sh(f"pip install -q -r {d}/requirements.txt", check=False)
 sh("python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'")
+sh("pip install -q gfpgan basicsr facexlib", check=False)
+sh("sed -i 's/torchvision.transforms.functional_tensor/torchvision.transforms.functional/' "
+   "$(python -c 'import basicsr,os;print(os.path.dirname(basicsr.__file__))')/data/degradations.py", check=False)
+sh(f"wget -q -O {ROOT}/GFPGANv1.4.pth https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth", check=False)
 log("install done")
 
 # ---- models -------------------------------------------------------------------
@@ -68,7 +72,11 @@ def dl(repo, fn, sub):
         p = hf_hub_download(repo_id=repo, filename=fn, local_dir=f"{ROOT}/hf")
         shutil.move(p, dst)
     log("model", sub, os.path.basename(fn), f"{os.path.getsize(dst) / 1e9:.1f} GB")
-gg = "Wan2.2-Animate-14B-Q3_K_M.gguf"
+from huggingface_hub import list_repo_files
+_files = set(list_repo_files("QuantStack/Wan2.2-Animate-14B-GGUF"))
+gg = next(f for f in (os.environ.get("FORGE_QUANT", ""), "Wan2.2-Animate-14B-Q5_K_M.gguf", "Wan2.2-Animate-14B-Q4_K_M.gguf",
+                      "Wan2.2-Animate-14B-Q3_K_M.gguf") if f in _files)
+log("model quality:", gg)
 dl("QuantStack/Wan2.2-Animate-14B-GGUF", gg, "diffusion_models")
 os.makedirs(f"{M}/unet", exist_ok=True)
 if not os.path.exists(f"{M}/unet/{gg}"): os.symlink(f"{M}/diffusion_models/{gg}", f"{M}/unet/{gg}")
@@ -127,6 +135,38 @@ def make_driving(move, seconds, path):
     sh(f"ffmpeg -y -loglevel error -framerate 16 -i {d}/%04d.png -f lavfi -i anullsrc=r=44100:cl=stereo "
        f"-c:v libx264 -pix_fmt yuv420p -crf 14 -c:a aac -shortest {path}")
 
+POLISH = r"""
+import cv2, glob, os, sys
+src, dst = sys.argv[1], sys.argv[2]
+from gfpgan import GFPGANer
+r = GFPGANer(model_path=sys.argv[3], upscale=1, arch="clean", channel_multiplier=2, bg_upsampler=None)
+fs = sorted(glob.glob(src + "/*.png")); hit = 0
+for f in fs:
+    im = cv2.imread(f); h, w = im.shape[:2]
+    big = cv2.resize(im, (w * 2, h * 2), interpolation=cv2.INTER_LANCZOS4)       # faces are tiny at full-body size
+    _, faces, out = r.enhance(big, has_aligned=False, only_center_face=True, paste_back=True, weight=0.6)
+    hit += bool(faces)
+    cv2.imwrite(dst + "/" + os.path.basename(f), out)
+print("faces repaired in", hit, "of", len(fs), "frames")
+"""
+
+def polish(raw, final):
+    """Repair the face in every frame (GFPGAN), then smooth 16 -> 32 frames a second."""
+    a, b = f"{ROOT}/pa", f"{ROOT}/pb"
+    for d in (a, b): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    sh(f"ffmpeg -y -loglevel error -i {raw} {a}/%04d.png")
+    open(f"{ROOT}/polish.py", "w").write(POLISH)
+    ok = os.path.exists(f"{ROOT}/GFPGANv1.4.pth")
+    if ok:
+        r = subprocess.run([sys.executable, f"{ROOT}/polish.py", a, b, f"{ROOT}/GFPGANv1.4.pth"], capture_output=True, text=True)
+        log("face repair:", (r.stdout + r.stderr).strip()[-600:])
+        ok = r.returncode == 0 and len(os.listdir(b)) == len(os.listdir(a))
+    frames = b if ok else a
+    sh(f"ffmpeg -y -loglevel error -framerate 16 -i {frames}/%04d.png -vf "
+       f"'scale=960:-2:flags=lanczos,minterpolate=fps=32:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' "
+       f"-c:v libx264 -pix_fmt yuv420p -crf 17 -preset veryfast {final}", check=False)
+    if not os.path.exists(final): shutil.copy(raw, final)
+
 def run_job(j):
     name = j["name"]; sec = float(j.get("seconds", 4))
     vid = f"{name}_driving.mp4"; img = f"{name}_person.png"
@@ -140,6 +180,8 @@ def run_job(j):
     wf["30"]["inputs"]["value"] = 16.0
     wf["32"]["inputs"]["value"] = int(j.get("width", 480))
     wf["90"]["inputs"]["seed"] = int(j.get("seed", 777))
+    wf["90"]["inputs"]["steps"] = int(j.get("steps", 8))
+    wf["75"]["inputs"]["model"] = gg
     wf["106"]["inputs"]["filename_prefix"] = name
     r = requests.post("http://127.0.0.1:8188/prompt", json={"prompt": wf, "client_id": "forge"}).json()
     if "prompt_id" not in r:
@@ -162,7 +204,9 @@ def run_job(j):
         for o in h[pid]["outputs"].values():
             for v in o.get("gifs", []):
                 src = f"{CUI}/output/{v['subfolder']}/{v['filename']}".replace("//", "/")
-                shutil.copy(src, f"{OUT}/{name}.mp4")
+                shutil.copy(src, f"{OUT}/{name}_raw.mp4")
+                log(f"generated {name} in {(time.time() - t) / 60:.1f} min, polishing")
+                polish(f"{OUT}/{name}_raw.mp4", f"{OUT}/{name}.mp4")
                 sh(f"ffmpeg -y -loglevel error -i {OUT}/{name}.mp4 -vf 'fps=3,scale=-1:360,tile=6x1' -frames:v 1 {OUT}/{name}_frames.png", check=False)
                 log(f"DONE {name} in {(time.time() - t) / 60:.1f} min")
                 return True

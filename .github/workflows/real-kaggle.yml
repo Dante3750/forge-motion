@@ -1,8 +1,5 @@
 name: Realistic demos on Kaggle GPU
 on:
-  push:
-    branches: [real-test]
-    paths: ["real/kaggle/**", "real/make_person.py", "real/jobs.json", ".github/workflows/real-kaggle.yml"]
   workflow_dispatch:
 concurrency: { group: real-kaggle, cancel-in-progress: true }
 permissions: { contents: write }
