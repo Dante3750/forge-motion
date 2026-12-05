@@ -73,7 +73,7 @@ except Exception:
 
 # ---- 3. animate -------------------------------------------------------------
 try:
-    c, info = api(os.environ.get("ANIM_SPACE", "Wan-AI/Wan2.2-Animate"))
+    c, info = api(os.environ.get("ANIM_SPACE") or "Wan-AI/Wan2.2-Animate")
     eps = info.get("named_endpoints", {})
     # pick the endpoint that takes both an image and a video
     best = None
