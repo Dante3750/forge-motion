@@ -1,0 +1,35 @@
+name: Collect Kaggle results
+on:
+  workflow_dispatch:
+  push:
+    branches: [real-test]
+    paths: [".github/workflows/real-kaggle-collect.yml"]
+concurrency: { group: real-kaggle-collect, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q "kaggle>=1.8" six
+      - name: Wait for the Kaggle run
+        run: |
+          for i in $(seq 1 330); do
+            s=$(kaggle kernels status himanshuforge/forge-real-animate 2>&1 | tail -1); echo "$(date -u +%H:%M) $s"
+            case "$s" in *[Cc][Oo][Mm][Pp][Ll][Ee][Tt][Ee]*|*[Ee][Rr][Rr][Oo][Rr]*|*[Cc][Aa][Nn][Cc][Ee][Ll]*) break;; esac
+            sleep 60
+          done
+      - name: Save results
+        if: always()
+        run: |
+          mkdir -p res && kaggle kernels output himanshuforge/forge-real-animate -p res 2>&1 | tail -5 || true
+          kaggle kernels status himanshuforge/forge-real-animate > res/status.txt 2>&1 || true
+          find res -name '*.log' -size +2M -delete
+          cd res && git init -q && git checkout -q -b real-kaggle-results
+          git config user.name forge-bot && git config user.email forge-bot@users.noreply.github.com
+          git add -A && git commit -qm "kaggle results ${{ github.run_number }}" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" real-kaggle-results
