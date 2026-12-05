@@ -14,12 +14,14 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q gradio_client pillow
       - name: Make the trainer photos and publish them with the job list
+        env: { CANDIDATES: "101 202 303 404" }
         run: |
           git fetch -q origin real-inputs && git worktree add -q inp origin/real-inputs || mkdir -p inp
           cp real/jobs.json inp/
           for p in $(python -c "import json;print(' '.join(sorted({j['person'] for j in json.load(open('real/jobs.json'))})))"); do
             [ -f "inp/$p" ] || python real/make_person.py "inp/$p"
           done
+          if [ -n "$CANDIDATES" ]; then mkdir -p inp/cand; for sd in $CANDIDATES; do PERSON_SEED=$sd python real/make_person.py inp/cand/seed_$sd.png || true; done; fi
           cd inp && git init -q 2>/dev/null; git checkout -q -B real-inputs
           git config user.name forge-bot && git config user.email forge-bot@users.noreply.github.com
           git add -A && git commit -qm "inputs ${{ github.run_number }}" || exit 0

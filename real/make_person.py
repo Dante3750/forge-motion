@@ -5,11 +5,12 @@ from gradio_client import Client
 
 out = sys.argv[1]
 prompt = os.environ.get("PERSON_PROMPT") or (
-    "photorealistic full-body photograph of a fit athletic 28-year-old man, standing upright, three-quarter view "
-    "turned to the left, both arms extended straight forward at shoulder height, short dark brown hair, clear detailed face, natural eyes, plain heather "
-    "grey crew-neck t-shirt with no print, plain black training shorts, white ankle socks, plain white sneakers "
-    "with no logos or branding, dark charcoal studio background with a soft spotlight on a grey floor, natural skin texture, "
-    "sharp focus, 50mm lens, the whole body visible from head to shoes with space around")
+    "photorealistic full-body studio photograph of a fit athletic 28-year-old man facing the camera at a slight angle, "
+    "standing upright with feet shoulder width apart and both arms held straight out in front of him at shoulder height, "
+    "relaxed natural expression, clear detailed face, short dark brown hair, plain solid heather grey crew-neck t-shirt, "
+    "plain solid black athletic shorts, white crew socks, minimalist solid black training shoes, "
+    "dark charcoal seamless studio background, soft spotlight on a grey floor, natural skin texture, sharp focus, "
+    "85mm lens, whole body visible from head to shoes with space around")
 c = Client("black-forest-labs/FLUX.1-schnell")
 r = c.predict(prompt=prompt, seed=int(os.environ.get("PERSON_SEED", "23")), randomize_seed=False,
               width=1024, height=1024, num_inference_steps=4, api_name="/infer")
