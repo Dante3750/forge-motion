@@ -1,0 +1,306 @@
+[32m[INFO][0m setup plugin alembic.autogenerate.schemas
+[32m[INFO][0m setup plugin alembic.autogenerate.tables
+[32m[INFO][0m setup plugin alembic.autogenerate.types
+[32m[INFO][0m setup plugin alembic.autogenerate.constraints
+[32m[INFO][0m setup plugin alembic.autogenerate.defaults
+[32m[INFO][0m setup plugin alembic.autogenerate.comments
+[32m[INFO][0m setup plugin alembic.ext.checkconstraint_byname
+[32m[INFO][0m Found comfy_kitchen backend ascend: {'available': False, 'disabled': False, 'unavailable_reason': "torch-npu is not installed: No module named 'torch_npu'", 'capabilities': []}
+[32m[INFO][0m Found comfy_kitchen backend cuda: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'closest_hit_on_mesh', 'closest_point_on_mesh', 'connected_components', 'convrot_w4a4_linear', 'delaunay3d', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'edge_collapse_checks', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'int8_linear', 'mesh_bvh', 'min_cut', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'w4a8_packed_linear', 'window_attention']}
+[32m[INFO][0m Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'convrot_w4a4_linear', 'dequantize_convrot_w4a4_weight', 'dequantize_int8_convrot_weight', 'dequantize_int8_convrot_weight_dtype', 'dequantize_int8_embedding', 'dequantize_int8_simple', 'dequantize_int8_simple_dtype', 'dequantize_mxfp8', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'dequantize_w4a8_int8_weight', 'fp16_conv3d', 'fp16_conv3d_out', 'fp16_linear', 'gemv_awq_w4a16', 'group_norm_silu_pad3d', 'group_norm_silu_pad3d_out', 'group_norm_stats3d', 'int8_linear', 'int8_linear_modulated', 'int8_linear_rms_modulated', 'na3d', 'prepare_int4_weight_for_int8_linear', 'quantize_and_rotate_rowwise', 'quantize_convrot_w4a4_weight', 'quantize_int8_convrot_weight', 'quantize_int8_rowwise', 'quantize_int8_tensorwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'quantize_w4a8_int8_weight', 'rms_adaln', 'rms_gated_residual', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'rotate_int8_convrot_weight', 'scaled_mm_mxfp8', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'sol_attn', 'stochastic_rounding_fp8', 'w4a8_int8_linear', 'w4a8_packed_linear', 'window_attention']}
+[32m[INFO][0m Found comfy_kitchen backend triton: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['adaln', 'apply_rope', 'apply_rope1', 'apply_rope1_', 'apply_rope_', 'apply_rope_split_half', 'apply_rope_split_half1', 'apply_rope_split_half1_', 'apply_rope_split_half_', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'int8_linear', 'na3d', 'quantize_and_rotate_rowwise', 'quantize_int8_rowwise', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'rms_adaln', 'rms_rope', 'rms_rope1', 'rms_rope1_', 'rms_rope_', 'rms_rope_split_half', 'rms_rope_split_half1', 'rms_rope_split_half1_', 'rms_rope_split_half_', 'w4a8_int8_linear']}
+[32m[INFO][0m Found comfy_kitchen backend hip: {'available': False, 'disabled': False, 'unavailable_reason': 'PyTorch ROCm/HIP runtime not available', 'capabilities': []}
+[32m[INFO][0m Checkpoint files will always be loaded safely.
+[32m[INFO][0m Total VRAM 14912 MB, total RAM 30720 MB
+[32m[INFO][0m RAM limited by cgroup to 30720 MB (host has 32099 MB)
+[32m[INFO][0m pytorch version: 2.11.0+cu130
+[32m[INFO][0m Set vram state to: NORMAL_VRAM
+[32m[INFO][0m Device: cuda:0 Tesla T4 : cudaMallocAsync
+[32m[INFO][0m Device: cuda:1 Tesla T4 : cudaMallocAsync
+[32m[INFO][0m Using async weight offloading with 2 streams
+[32m[INFO][0m Enabled pinned memory 14336
+[32m[INFO][0m Using pytorch attention
+[32m[INFO][0m aimdo: /project/src/control.c:283:INFO:comfy-aimdo inited for GPU: Tesla T4 (VRAM: 14911 MB)
+[32m[INFO][0m aimdo: /project/src/control.c:283:INFO:comfy-aimdo inited for GPU: Tesla T4 (VRAM: 14911 MB)
+[32m[INFO][0m DynamicVRAM support detected and enabled
+[32m[INFO][0m Python version: 3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]
+[32m[INFO][0m ComfyUI version: 0.47.0
+[32m[INFO][0m comfy-aimdo version: 0.6.0
+[32m[INFO][0m comfy-kitchen version: 0.2.42
+[32m[INFO][0m comfyui-frontend-package version: 1.61.13
+[32m[INFO][0m comfyui-workflow-templates version: 0.11.126
+[32m[INFO][0m comfyui-embedded-docs version: 0.5.18
+[32m[INFO][0m comfy-aimdo version: 0.6.0
+[32m[INFO][0m comfy-kitchen version: 0.2.42
+[32m[INFO][0m [Prompt Server] web root: /usr/local/lib/python3.13/dist-packages/comfyui_frontend_package/static
+[32m[INFO][0m Asset seeder disabled
+[32m[INFO][0m No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+[36;20m[/tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux] | INFO -> Using ckpts path: /tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux/ckpts[0m
+[36;20m[/tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux] | INFO -> Using symlinks: False[0m
+[36;20m[/tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux] | INFO -> Using ort providers: ['CUDAExecutionProvider', 'DirectMLExecutionProvider', 'OpenVINOExecutionProvider', 'ROCMExecutionProvider', 'MIGraphXExecutionProvider', 'CPUExecutionProvider'][0m
+[1m[33m[WARNING][0m Warning: Could not load sageattention: No module named 'sageattention'
+[1m[33m[WARNING][0m sageattention package is not installed, sageattention will not be available
+[32m[INFO][0m NumExpr defaulting to 4 threads.
+[32m[INFO][0m 
+Import times for custom nodes:
+[32m[INFO][0m    0.0 seconds: /tmp/forge/ComfyUI/custom_nodes/websocket_image_save.py
+[32m[INFO][0m    0.0 seconds: /tmp/forge/ComfyUI/custom_nodes/ComfyUI-Custom-Scripts
+[32m[INFO][0m    0.1 seconds: /tmp/forge/ComfyUI/custom_nodes/ComfyUI-KJNodes
+[32m[INFO][0m    0.2 seconds: /tmp/forge/ComfyUI/custom_nodes/ComfyUI-VideoHelperSuite
+[32m[INFO][0m    0.7 seconds: /tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux
+[32m[INFO][0m    5.0 seconds: /tmp/forge/ComfyUI/custom_nodes/ComfyUI-WanVideoWrapper
+[32m[INFO][0m 
+[32m[INFO][0m Disabling intermediate node cache.
+[32m[INFO][0m ComfyUI is developed by Comfy Org. We also offer commercial products to deploy ComfyUI as scalable cloud endpoints. Visit platform.comfy.org/ascii for more information.
+[32m[INFO][0m Starting server
+
+[32m[INFO][0m To see the GUI go to: http://127.0.0.1:8188
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/tmp/forge/ComfyUI/models/text_encoders/umt5_xxl_fp16.safetensors']
+[32m[INFO][0m CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m Requested to load WanTEModel
+[32m[INFO][0m Model WanTEModel prepared for dynamic VRAM loading. 10835MB Staged. 0 patches attached. Force pre-loaded 73 weights: 488 KB.
+[32m[INFO][0m Model WanTEModel prepared for dynamic VRAM loading. 10835MB Staged. 0 patches attached. Force pre-loaded 73 weights: 488 KB.
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/tmp/forge/ComfyUI/models/clip_vision/clip_vision_h.safetensors']
+[32m[INFO][0m Requested to load CLIPVisionModelProjection
+[32m[INFO][0m Model CLIPVisionModelProjection prepared for dynamic VRAM loading. 1205MB Staged. 0 patches attached. Force pre-loaded 132 weights: 330 KB.
+[32m[INFO][0m Clip embeds shape: torch.Size([1, 257, 1280]), dtype: torch.float32
+[32m[INFO][0m Combined clip embeds shape: torch.Size([1, 257, 1280])
+DWPose: Onnxruntime with acceleration providers detected
+model_path is /tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux/ckpts/hr16/yolox-onnx/yolox_l.torchscript.pt
+model_path is /tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux/ckpts/hr16/DWPose-TorchScript-BatchSize5/dw-ll_ucoco_384_bs5.torchscript.pt
+
+DWPose: Using yolox_l.torchscript.pt for bbox detection and dw-ll_ucoco_384_bs5.torchscript.pt for pose estimation
+DWPose: Caching TorchScript module yolox_l.torchscript.pt on ...
+DWPose: Caching TorchScript module dw-ll_ucoco_384_bs5.torchscript.pt on ...
+DWPose: Bbox 731.96ms
+DWPose: Pose 430.65ms on 1 people
+
+DWPose: Bbox 2405.26ms
+DWPose: Pose 1991.64ms on 1 people
+
+DWPose: Bbox 130.57ms
+DWPose: Pose 79.94ms on 1 people
+
+DWPose: Bbox 68.24ms
+DWPose: Pose 71.13ms on 1 people
+
+DWPose: Bbox 66.81ms
+DWPose: Pose 71.14ms on 1 people
+
+DWPose: Bbox 66.51ms
+DWPose: Pose 70.24ms on 1 people
+
+DWPose: Bbox 66.21ms
+DWPose: Pose 70.42ms on 1 people
+
+DWPose: Bbox 65.68ms
+DWPose: Pose 69.38ms on 1 people
+
+DWPose: Bbox 66.29ms
+DWPose: Pose 69.91ms on 1 people
+
+DWPose: Bbox 66.27ms
+DWPose: Pose 75.30ms on 1 people
+
+DWPose: Bbox 67.02ms
+DWPose: Pose 71.62ms on 1 people
+
+DWPose: Bbox 66.67ms
+DWPose: Pose 71.04ms on 1 people
+
+DWPose: Bbox 67.35ms
+DWPose: Pose 71.67ms on 1 people
+
+DWPose: Bbox 68.02ms
+DWPose: Pose 73.41ms on 1 people
+
+DWPose: Bbox 66.87ms
+DWPose: Pose 71.38ms on 1 people
+
+DWPose: Bbox 66.28ms
+DWPose: Pose 71.89ms on 1 people
+
+DWPose: Bbox 66.66ms
+DWPose: Pose 70.37ms on 1 people
+
+DWPose: Bbox 67.22ms
+DWPose: Pose 70.07ms on 1 people
+
+DWPose: Bbox 66.29ms
+DWPose: Pose 70.46ms on 1 people
+
+DWPose: Bbox 65.74ms
+DWPose: Pose 70.52ms on 1 people
+
+DWPose: Bbox 66.27ms
+DWPose: Pose 70.54ms on 1 people
+
+DWPose: Bbox 66.18ms
+DWPose: Pose 72.15ms on 1 people
+
+DWPose: Bbox 66.98ms
+DWPose: Pose 70.90ms on 1 people
+
+DWPose: Bbox 65.85ms
+DWPose: Pose 70.11ms on 1 people
+
+DWPose: Bbox 67.45ms
+DWPose: Pose 69.46ms on 1 people
+
+DWPose: Bbox 66.34ms
+DWPose: Pose 70.11ms on 1 people
+
+DWPose: Bbox 65.87ms
+DWPose: Pose 69.94ms on 1 people
+
+DWPose: Bbox 67.18ms
+DWPose: Pose 70.62ms on 1 people
+
+DWPose: Bbox 66.53ms
+DWPose: Pose 71.61ms on 1 people
+
+DWPose: Bbox 67.31ms
+DWPose: Pose 71.99ms on 1 people
+
+DWPose: Bbox 65.98ms
+DWPose: Pose 69.94ms on 1 people
+
+DWPose: Bbox 67.84ms
+DWPose: Pose 71.14ms on 1 people
+
+DWPose: Bbox 65.80ms
+DWPose: Pose 71.34ms on 1 people
+
+DWPose: Bbox 67.33ms
+DWPose: Pose 71.31ms on 1 people
+
+DWPose: Bbox 66.74ms
+DWPose: Pose 72.28ms on 1 people
+
+DWPose: Bbox 67.16ms
+DWPose: Pose 71.35ms on 1 people
+
+DWPose: Bbox 67.85ms
+DWPose: Pose 71.80ms on 1 people
+
+DWPose: Bbox 65.41ms
+DWPose: Pose 70.63ms on 1 people
+
+DWPose: Bbox 66.99ms
+DWPose: Pose 71.44ms on 1 people
+
+DWPose: Bbox 67.15ms
+DWPose: Pose 72.02ms on 1 people
+
+DWPose: Bbox 67.07ms
+DWPose: Pose 71.71ms on 1 people
+
+DWPose: Bbox 67.28ms
+DWPose: Pose 72.91ms on 1 people
+
+DWPose: Bbox 65.82ms
+DWPose: Pose 71.30ms on 1 people
+
+DWPose: Bbox 67.06ms
+DWPose: Pose 71.49ms on 1 people
+
+DWPose: Bbox 66.44ms
+DWPose: Pose 71.30ms on 1 people
+
+DWPose: Bbox 68.70ms
+DWPose: Pose 71.08ms on 1 people
+
+DWPose: Bbox 67.90ms
+DWPose: Pose 71.13ms on 1 people
+
+DWPose: Bbox 66.92ms
+DWPose: Pose 71.06ms on 1 people
+
+DWPose: Bbox 67.04ms
+DWPose: Pose 72.49ms on 1 people
+
+DWPose: Bbox 67.39ms
+DWPose: Pose 70.95ms on 1 people
+
+DWPose: Bbox 66.84ms
+DWPose: Pose 71.04ms on 1 people
+
+DWPose: Bbox 67.86ms
+DWPose: Pose 71.36ms on 1 people
+
+DWPose: Bbox 67.83ms
+DWPose: Pose 71.93ms on 1 people
+
+DWPose: Bbox 67.07ms
+DWPose: Pose 72.91ms on 1 people
+
+DWPose: Bbox 67.72ms
+DWPose: Pose 72.73ms on 1 people
+
+DWPose: Bbox 67.83ms
+DWPose: Pose 71.73ms on 1 people
+
+DWPose: Bbox 67.96ms
+DWPose: Pose 72.26ms on 1 people
+
+DWPose: Bbox 67.06ms
+DWPose: Pose 70.72ms on 1 people
+
+DWPose: Bbox 68.20ms
+DWPose: Pose 69.97ms on 1 people
+
+DWPose: Bbox 65.44ms
+DWPose: Pose 68.31ms on 1 people
+
+DWPose: Bbox 69.00ms
+DWPose: Pose 70.02ms on 1 people
+
+DWPose: Bbox 67.95ms
+DWPose: Pose 71.37ms on 1 people
+
+DWPose: Bbox 67.70ms
+DWPose: Pose 71.44ms on 1 people
+
+DWPose: Bbox 68.43ms
+DWPose: Pose 71.65ms on 1 people
+
+DWPose: Bbox 67.59ms
+DWPose: Pose 71.47ms on 1 people
+
+WanVAE encoding frames:   0%|          | 0/1 [00:00<?, ?it/s]WanVAE encoding frames: 100%|██████████| 1/1 [00:00<00:00,  2.33it/s]WanVAE encoding frames: 100%|██████████| 1/1 [00:00<00:00,  2.32it/s]
+[32m[INFO][0m CUDA Compute Capability: 7.5
+[32m[INFO][0m Detected model in_channels: 36
+[32m[INFO][0m Model cross attention type: i2v, num_heads: 40, num_layers: 40
+[32m[INFO][0m Model variant detected: 14B
+[32m[INFO][0m Loading LoRA: WanAnimate_relight_lora_fp16 with strength: 1.0
+[32m[INFO][0m Loading LoRA: lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16 with strength: 1.2
+[32m[INFO][0m Using GGUF to load and assign model weights to device...
+Loading transformer parameters to cuda:0:   0%|          | 0/1427 [00:00<?, ?it/s]Loading transformer parameters to cuda:0:   1%|          | 11/1427 [00:00<00:14, 100.89it/s]Loading transformer parameters to cuda:0:  74%|███████▍  | 1062/1427 [00:00<00:00, 6000.40it/s]Loading transformer parameters to cuda:0: 100%|██████████| 1427/1427 [00:00<00:00, 4730.36it/s]
+[32m[INFO][0m -------------------------
+[32m[INFO][0m Transformer weights loaded:
+[32m[INFO][0m Device: cuda:0   | Memory: 576,835.66 MB
+[32m[INFO][0m Device: cpu      | Memory: 5,691,326.01 MB
+[32m[INFO][0m ------- Scheduler info -------
+[32m[INFO][0m Total timesteps: tensor([1000.0000,  979.7769,  952.8840,  915.3701,  859.3948,  766.8829,
+         584.7305,   60.2070], device='cuda:0')
+[32m[INFO][0m Using timesteps: tensor([1000.0000,  979.7769,  952.8840,  915.3701,  859.3948,  766.8829,
+         584.7305,   60.2070], device='cuda:0')
+[32m[INFO][0m Using sigmas: tensor([1.0000, 0.9798, 0.9529, 0.9154, 0.8594, 0.7669, 0.5847, 0.0602, 0.0000],
+       device='cuda:0')
+[32m[INFO][0m ------------------------------
+[32m[INFO][0m Rope function: comfy
+[32m[INFO][0m WanAnimate: Pose images torch.Size([3, 65, 576, 576]) padded to shape torch.Size([3, 65, 576, 576])
+[32m[INFO][0m Sampling 65 frames in 2 windows, at 576x576 with 8 steps
+WanVAE encoding frames:   0%|          | 0/8 [00:00<?, ?it/s]WanVAE encoding frames:  25%|██▌       | 2/8 [00:00<00:02,  2.66it/s]WanVAE encoding frames:  62%|██████▎   | 5/8 [00:01<00:00,  3.85it/s]WanVAE encoding frames:  75%|███████▌  | 6/8 [00:01<00:00,  2.99it/s]WanVAE encoding frames:  88%|████████▊ | 7/8 [00:02<00:00,  2.53it/s]WanVAE encoding frames: 100%|██████████| 8/8 [00:03<00:00,  2.26it/s]WanVAE encoding frames: 100%|██████████| 8/8 [00:03<00:00,  2.60it/s]
+Frames 0-33:   0%|          | 0/8 [00:00<?, ?it/s]                                                  Frames 0-33:   0%|          | 0/8 [00:00<?, ?it/s]Frames 0-33:  12%|█▎        | 1/8 [01:06<07:46, 66.61s/it]Frames 0-33:  25%|██▌       | 2/8 [01:54<05:32, 55.35s/it]Frames 0-33:  38%|███▊      | 3/8 [02:37<04:08, 49.72s/it]Frames 0-33:  50%|█████     | 4/8 [03:20<03:08, 47.24s/it]Frames 0-33:  62%|██████▎   | 5/8 [04:03<02:17, 45.68s/it]Frames 0-33:  75%|███████▌  | 6/8 [04:46<01:29, 44.91s/it]Frames 0-33:  88%|████████▊ | 7/8 [05:29<00:44, 44.17s/it]Frames 0-33: 100%|██████████| 8/8 [06:11<00:00, 43.63s/it]Frames 0-33: 100%|██████████| 8/8 [06:22<00:00, 47.77s/it]
+Generated new RoPE frequencies
+Frames 32-65:   0%|          | 0/8 [00:00<?, ?it/s]Frames 32-65:  12%|█▎        | 1/8 [00:45<05:15, 45.12s/it]Frames 32-65:  25%|██▌       | 2/8 [01:28<04:24, 44.10s/it]Frames 32-65:  38%|███▊      | 3/8 [02:11<03:37, 43.41s/it]Frames 32-65:  50%|█████     | 4/8 [02:53<02:52, 43.15s/it]Frames 32-65:  62%|██████▎   | 5/8 [03:35<02:08, 42.79s/it]Frames 32-65:  75%|███████▌  | 6/8 [04:18<01:25, 42.61s/it]Frames 32-65:  88%|████████▊ | 7/8 [04:59<00:42, 42.31s/it]Frames 32-65: 100%|██████████| 8/8 [05:41<00:00, 42.19s/it]Frames 32-65: 100%|██████████| 8/8 [05:51<00:00, 44.00s/it]
+[32m[INFO][0m [Sampling] Max allocated memory: max_memory=4.623 GB
+[32m[INFO][0m [Sampling] Max reserved memory: max_reserved=5.906 GB
+[32m[INFO][0m [32mPrompt executed in 00:14:39[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/tmp/forge/ComfyUI/models/text_encoders/umt5_xxl_fp16.safetensors']
+[32m[INFO][0m CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m Requested to load WanTEModel
+[32m[INFO][0m Model WanTEModel prepared for dynamic VRAM loading. 10835MB Staged. 0 patches attached. Force pre-loaded 73 weights: 488 KB.

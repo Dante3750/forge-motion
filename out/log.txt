@@ -1,0 +1,61 @@
+[  0.0m] python 3.13.16
+[  0.0m] $ nvidia-smi --query-gpu=name,memory.total --format=csv
+[  0.0m] $ nvidia-smi -L
+[  0.0m] GPU 0: Tesla T4 (UUID: GPU-57cdaa7d-22ea-9cc4-9445-7f8bc0bee05f)
+GPU 1: Tesla T4 (UUID: GPU-d657256a-28b9-9085-4e69-27f6963f8fc2)
+
+[  0.0m] $ df -h /tmp /kaggle/working | tail -2
+[  0.0m] overlay         8.0T  5.6T  2.5T  70% /
+/dev/loop2       20G   96K   20G   1% /kaggle/working
+
+[  0.0m] jobs: ['lunge_m', 'curl_db_m']
+[  0.0m] $ apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true
+[  0.0m] $ python -c 'import torch;print(torch.__version__)'
+[  0.1m] preinstalled torch 2.11.0+cu130
+[  0.1m] $ cd /tmp/forge/ComfyUI && pip install -q -r requirements.txt --no-deps
+[  0.1m] $ pip install -q torchsde einops transformers safetensors aiohttp accelerate pyyaml opencv-python pillow scipy 'imageio[ffmpeg]' huggingface_hub gguf ftfy pydantic-settings python-dotenv requests senten
+[  0.1m] $ python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'
+[  0.2m] $ pip install -q addict future lmdb scikit-image yapf filterpy numba tqdm
+[  0.3m] $ pip install -q --no-deps basicsr facexlib gfpgan
+[  0.3m]   exit 1   error: subprocess-exited-with-error
+  
+  × Getting requirements to build wheel did not run successfully.
+  │ exit code: 1
+  ╰─> No available output.
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+ERROR: Failed to build 'basicsr' when getting requirements to build wheel
+
+[  0.3m] $ sed -i 's/torchvision.transforms.functional_tensor/torchvision.transforms.functional/' $(python -c 'import basicsr,os;print(os.path.dirname(basicsr.__file__))')/data/degradations.py
+[  0.3m]   exit 2 Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import basicsr,os;print(os.path.dirname(basicsr.__file__))
+    ^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'basicsr'
+sed: can't read /data/degradations.py: No such file or directory
+
+[  0.3m] $ wget -q -O /tmp/forge/GFPGANv1.4.pth https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth
+[  0.4m] install done
+[  0.4m] model quality: Wan2.2-Animate-14B-Q3_K_M.gguf
+[  0.4m] model diffusion_models Wan2.2-Animate-14B-Q3_K_M.gguf 8.6 GB
+[  0.4m] model text_encoders umt5_xxl_fp16.safetensors 11.4 GB
+[  0.4m] model vae Wan2_1_VAE_bf16.safetensors 0.3 GB
+[  0.4m] model clip_vision clip_vision_h.safetensors 1.3 GB
+[  0.4m] model loras WanAnimate_relight_lora_fp16.safetensors 1.4 GB
+[  0.4m] model loras lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors 0.7 GB
+[  0.4m] $ df -h /tmp | tail -1
+[  0.4m] overlay         8.0T  5.6T  2.5T  70% /
+
+[  0.7m] ComfyUI ready: cuda:0 Tesla T4 : cudaMallocAsync
+[  0.8m] GPU capability (7, 5)
+[  0.8m] $ ffmpeg -y -loglevel error -framerate 16 -i /tmp/forge/fr_lunge_m/%04d.png -f lavfi -i anullsrc=r=44100:cl=stereo -c:v libx264 -pix_fmt yuv420p -crf 14 -c:a aac -shortest /tmp/forge/ComfyUI/input/lunge
+[ 15.5m] generated lunge_m in 14.7 min, polishing
+[ 15.5m] $ ffmpeg -y -loglevel error -i /kaggle/working/out/lunge_m_raw.mp4 /tmp/forge/pa/%04d.png
+[ 15.6m] face repair: Traceback (most recent call last):
+  File "/tmp/forge/polish.py", line 4, in <module>
+    from gfpgan import GFPGANer
+ModuleNotFoundError: No module named 'gfpgan'
+[ 15.6m] $ ffmpeg -y -loglevel error -framerate 16 -i /tmp/forge/pa/%04d.png -vf 'scale=960:-2:flags=lanczos' -c:v libx264 -pix_fmt yuv420p -crf 17 -preset veryfast /kaggle/working/out/lunge_m.mp4
+[ 15.6m] $ ffmpeg -y -loglevel error -i /kaggle/working/out/lunge_m.mp4 -vf 'fps=3,scale=-1:360,tile=6x1' -frames:v 1 /kaggle/working/out/lunge_m_frames.png
+[ 15.6m] DONE lunge_m in 14.7 min
+[ 15.6m] $ ffmpeg -y -loglevel error -framerate 16 -i /tmp/forge/fr_curl_db_m/%04d.png -f lavfi -i anullsrc=r=44100:cl=stereo -c:v libx264 -pix_fmt yuv420p -crf 14 -c:a aac -shortest /tmp/forge/ComfyUI/input/cur
