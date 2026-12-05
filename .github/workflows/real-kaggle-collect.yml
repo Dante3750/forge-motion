@@ -20,15 +20,15 @@ jobs:
       - name: Wait for the Kaggle run
         run: |
           for i in $(seq 1 330); do
-            s=$(kaggle kernels status $(cat real/kaggle/collect_slug.txt) 2>&1 | tail -1); echo "$(date -u +%H:%M) $s"
+            s=$(kaggle kernels status $(head -1 real/kaggle/collect_slug.txt) 2>&1 | tail -1); echo "$(date -u +%H:%M) $s"
             case "$s" in *[Cc][Oo][Mm][Pp][Ll][Ee][Tt][Ee]*|*[Ee][Rr][Rr][Oo][Rr]*|*[Cc][Aa][Nn][Cc][Ee][Ll]*) break;; esac
             sleep 60
           done
       - name: Save results
         if: always()
         run: |
-          mkdir -p res && kaggle kernels output $(cat real/kaggle/collect_slug.txt) -p res --force 2>&1 | tail -5 || true
-          kaggle kernels status $(cat real/kaggle/collect_slug.txt) > res/status.txt 2>&1 || true
+          mkdir -p res && kaggle kernels output $(head -1 real/kaggle/collect_slug.txt) -p res --force 2>&1 | tail -5 || true
+          kaggle kernels status $(head -1 real/kaggle/collect_slug.txt) > res/status.txt 2>&1 || true
           find res -name '*.log' -size +2M -delete
           cd res && git init -q && git checkout -q -b real-kaggle-results
           git config user.name forge-bot && git config user.email forge-bot@users.noreply.github.com
