@@ -102,6 +102,11 @@ except Exception as e:
 WF = json.load(urllib.request.urlopen(f"{RAW}/real-test/real/kaggle/workflow_api.json"))
 for k in ("9", "10", "15", "20", "52", "147", "148", "171", "176", "178", "189", "29"):
     WF.pop(k, None)        # previews, frame interpolation: not needed
+import torch as _t
+_cap = _t.cuda.get_device_capability(0) if _t.cuda.is_available() else (0, 0)
+log("GPU capability", _cap)
+if _cap < (7, 5):          # P100 and older: no torch.compile (Triton needs a newer GPU)
+    WF.pop("82", None); WF["75"]["inputs"].pop("compile_args", None)
 
 def make_driving(move, seconds, path):
     """Our HD render loop of the movement, looped to fill `seconds` at 16 fps."""
