@@ -37,7 +37,7 @@ log("driving video:", n * 2, "frames")
 from gradio_client import Client, handle_file
 
 def api(space):
-    c = Client(space, hf_token=TOKEN)
+    c = Client(space, token=TOKEN) if TOKEN else Client(space)
     info = c.view_api(return_format="dict", print_info=False)
     log(f"\n==== {space} API ====\n" + json.dumps(info, indent=1)[:6000])
     return c, info
