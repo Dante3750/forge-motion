@@ -1,22 +1,6 @@
 [
- {
-  "name": "lunge_m20",
-  "move": "lunge_m",
-  "person": "man_2.png",
-  "seconds": 4,
-  "width": 576,
-  "steps": 20,
-  "seed": 777,
-  "prompt": "a fit man doing slow controlled bodyweight forward lunges in a dark studio, realistic, natural smooth motion, detailed face"
- },
- {
-  "name": "curl_db_m20",
-  "move": "curl_db_m",
-  "person": "man_2.png",
-  "seconds": 4,
-  "width": 576,
-  "steps": 20,
-  "seed": 777,
-  "prompt": "a fit man doing slow controlled dumbbell bicep curls holding a dumbbell in each hand in a dark studio, realistic, natural smooth motion, detailed face"
- }
+  {"name": "lunge_hq", "move": "lunge_m", "person": "man_2.png", "seconds": 4, "width": 720, "steps": 8, "seed": 777,
+   "prompt": "a fit man doing slow controlled bodyweight forward lunges in a dark studio, realistic, natural smooth motion, detailed face"},
+  {"name": "curl_hq", "move": "curl_db_m", "person": "man_db.png", "seconds": 4, "width": 720, "steps": 8, "seed": 777,
+   "prompt": "a fit man doing slow controlled bicep curls with one small black dumbbell in each hand, no barbell, in a dark studio, realistic, natural smooth motion, detailed face"}
 ]
