@@ -4,8 +4,8 @@ the person in each job follow our correct 3D movement. Results go to /kaggle/wor
 import io, json, math, os, shutil, subprocess, sys, time, urllib.request
 
 T0 = time.time()
-W = "/kaggle/working"; OUT = f"{W}/out"; os.makedirs(OUT, exist_ok=True)
-ROOT = "/tmp/forge"; CUI = f"{ROOT}/ComfyUI"; os.makedirs(ROOT, exist_ok=True)
+W = os.environ.get("FORGE_WORK", "/kaggle/working"); OUT = f"{W}/out"; os.makedirs(OUT, exist_ok=True)
+ROOT = os.environ.get("FORGE_ROOT", "/tmp/forge"); CUI = f"{ROOT}/ComfyUI"; os.makedirs(ROOT, exist_ok=True)
 RAW = "https://raw.githubusercontent.com/Dante3750/forge-motion"
 LOG = open(f"{OUT}/log.txt", "a")
 
@@ -24,10 +24,10 @@ def sh(cmd, check=True):
 
 log("python", sys.version.split()[0])
 sh("nvidia-smi --query-gpu=name,memory.total --format=csv", check=False) and log(sh("nvidia-smi -L", check=False))
-log(sh("df -h /tmp /kaggle/working | tail -2", check=False))
+log(sh("df -h /tmp " + W + " | tail -2", check=False))
 
 # ---- jobs ---------------------------------------------------------------------
-JOBS = json.load(urllib.request.urlopen(f"{RAW}/real-inputs/jobs.json"))
+JOBS = json.load(urllib.request.urlopen(f"{RAW}/real-inputs/{os.environ.get('FORGE_JOBS', 'jobs.json')}"))
 log("jobs:", [j["name"] for j in JOBS])
 
 # ---- install --------------------------------------------------------------------
@@ -70,6 +70,13 @@ M = f"{CUI}/models"
 def dl(repo, fn, sub):
     os.makedirs(f"{M}/{sub}", exist_ok=True)
     dst = f"{M}/{sub}/{os.path.basename(fn)}"
+    keep = os.environ.get("FORGE_MODELS")          # a lasting folder (Modal volume): download once, link in
+    if keep and not os.path.exists(dst):
+        k = f"{keep}/{sub}/{os.path.basename(fn)}"
+        if not os.path.exists(k):
+            os.makedirs(os.path.dirname(k), exist_ok=True)
+            p = hf_hub_download(repo_id=repo, filename=fn, local_dir=f"{keep}/_hf"); shutil.move(p, k)
+        os.symlink(k, dst)
     if not os.path.exists(dst):
         p = hf_hub_download(repo_id=repo, filename=fn, local_dir=f"{ROOT}/hf")
         shutil.move(p, dst)
@@ -118,6 +125,7 @@ _cap = _t.cuda.get_device_capability(0) if _t.cuda.is_available() else (0, 0)
 log("GPU capability", _cap)
 if _cap < (7, 5):          # P100 and older: no torch.compile (Triton needs a newer GPU)
     WF.pop("82", None); WF["75"]["inputs"].pop("compile_args", None)
+if os.environ.get("FORGE_BLOCKSWAP"): WF["78"]["inputs"]["blocks_to_swap"] = int(os.environ["FORGE_BLOCKSWAP"]); log("block swap", WF["78"]["inputs"]["blocks_to_swap"])
 
 def make_driving(move, seconds, path):
     """Our HD render loop of the movement, looped to fill `seconds` at 16 fps."""

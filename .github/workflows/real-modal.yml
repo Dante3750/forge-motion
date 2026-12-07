@@ -1,0 +1,33 @@
+name: Real clips on Modal
+on:
+  workflow_dispatch:
+    inputs:
+      jobs: { description: "job list file on the real-inputs branch", default: "jobs.json" }
+      quant: { description: "model file", default: "Wan2.2-Animate-14B-Q8_0.gguf" }
+permissions: { contents: write }
+concurrency: { group: real-modal, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q modal
+      - name: Make the clips on a Modal A100
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          FORGE_JOBS: ${{ inputs.jobs }}
+          FORGE_QUANT: ${{ inputs.quant }}
+        run: |
+          test -n "$MODAL_TOKEN_ID" || { echo "::error::MODAL_TOKEN_ID secret is missing"; exit 1; }
+          modal run real/modal_app.py
+      - name: Publish results
+        if: always()
+        run: |
+          mkdir -p out && cd out && git init -q && git checkout -q -b real-modal-results
+          git config user.name forge-bot && git config user.email forge-bot@users.noreply.github.com
+          git add -A && git commit -qm "modal results ${{ github.run_number }}" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:real-modal-results

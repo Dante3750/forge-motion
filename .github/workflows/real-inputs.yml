@@ -2,7 +2,7 @@ name: Realistic demo inputs
 on:
   push:
     branches: [real-test]
-    paths: ["real/make_person.py", "real/jobs.json", ".github/workflows/real-inputs.yml"]
+    paths: ["real/make_person.py", "real/jobs.json", "real/persons.json", ".github/workflows/real-inputs.yml"]
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
@@ -14,7 +14,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q gradio_client pillow
       - name: Make the trainer photos and publish them with the job list
-        env: { CANDIDATES: "101 202 303 404" }
+        env: { CANDIDATES: "" }
         run: |
           git fetch -q origin real-inputs && git worktree add -q inp origin/real-inputs || mkdir -p inp
           cp real/jobs.json inp/
