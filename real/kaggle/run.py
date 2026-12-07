@@ -63,6 +63,7 @@ sh("sed -i 's/torchvision.transforms.functional_tensor/torchvision.transforms.fu
    "$(python -c 'import basicsr,os;print(os.path.dirname(basicsr.__file__))')/data/degradations.py", check=False)
 sh(f"wget -q -O {ROOT}/GFPGANv1.4.pth https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth", check=False)
 log("install done")
+if os.environ.get("FORGE_INSTALL_ONLY"): sys.exit(0)
 
 # ---- models -------------------------------------------------------------------
 from huggingface_hub import hf_hub_download
