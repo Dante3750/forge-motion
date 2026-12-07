@@ -57,7 +57,7 @@ for name, url in nodes.items():
         sh(f"pip install -q -r {d}/requirements.txt", check=False)
 sh("python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'")
 sh("pip install -q addict future lmdb scikit-image yapf filterpy numba tqdm", check=False)
-sh("pip install -q --no-deps --no-build-isolation basicsr", check=False)
+sh("cd /tmp && wget -q -O bsr.tgz https://files.pythonhosted.org/packages/source/b/basicsr/basicsr-1.4.2.tar.gz && tar xzf bsr.tgz && cp -r basicsr-1.4.2/basicsr $(python -c 'import site;print(site.getsitepackages()[0])')/", check=False)
 sh("pip install -q --no-deps --no-build-isolation facexlib gfpgan", check=False)
 sh("sed -i 's/torchvision.transforms.functional_tensor/torchvision.transforms.functional/' "
    "$(python -c 'import basicsr,os;print(os.path.dirname(basicsr.__file__))')/data/degradations.py", check=False)
