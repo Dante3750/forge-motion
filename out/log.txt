@@ -1,0 +1,96 @@
+[  0.0m] python 3.13.16
+[  0.0m] $ nvidia-smi --query-gpu=name,memory.total --format=csv
+[  0.0m] $ nvidia-smi -L
+[  0.0m] GPU 0: Tesla T4 (UUID: GPU-7f4d2333-9552-3efd-899c-a120bb2fb49d)
+GPU 1: Tesla T4 (UUID: GPU-3a7898ca-9375-6e55-e6f9-1d809cdae4b2)
+
+[  0.0m] $ df -h /tmp /kaggle/working | tail -2
+[  0.0m] overlay         8.0T  5.6T  2.5T  70% /
+/dev/loop2       20G   88K   20G   1% /kaggle/working
+
+[  0.0m] jobs: ['lunge_m20', 'curl_db_m20']
+[  0.0m] $ apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true
+[  0.1m] $ git clone -q https://github.com/comfyanonymous/ComfyUI.git /tmp/forge/ComfyUI
+[  0.2m] $ python -c 'import torch;print(torch.__version__)'
+[  0.3m] preinstalled torch 2.11.0+cu130
+[  0.3m] $ cd /tmp/forge/ComfyUI && pip install -q -r requirements.txt --no-deps
+[  0.5m] $ pip install -q torchsde einops transformers safetensors aiohttp accelerate pyyaml opencv-python pillow scipy 'imageio[ffmpeg]' huggingface_hub gguf ftfy pydantic-settings python-dotenv requests senten
+[  0.8m] $ git clone -q https://github.com/kijai/ComfyUI-WanVideoWrapper.git /tmp/forge/ComfyUI/custom_nodes/ComfyUI-WanVideoWrapper
+[  0.8m] $ pip install -q -r /tmp/forge/ComfyUI/custom_nodes/ComfyUI-WanVideoWrapper/requirements.txt
+[  0.9m] $ git clone -q https://github.com/kijai/ComfyUI-KJNodes.git /tmp/forge/ComfyUI/custom_nodes/ComfyUI-KJNodes
+[  1.0m] $ pip install -q -r /tmp/forge/ComfyUI/custom_nodes/ComfyUI-KJNodes/requirements.txt
+[  1.0m] $ git clone -q https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git /tmp/forge/ComfyUI/custom_nodes/ComfyUI-VideoHelperSuite
+[  1.0m] $ pip install -q -r /tmp/forge/ComfyUI/custom_nodes/ComfyUI-VideoHelperSuite/requirements.txt
+[  1.0m] $ git clone -q https://github.com/Fannovel16/comfyui_controlnet_aux.git /tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux
+[  1.1m] $ pip install -q -r /tmp/forge/ComfyUI/custom_nodes/comfyui_controlnet_aux/requirements.txt
+[  1.6m] $ git clone -q https://github.com/pythongosssss/ComfyUI-Custom-Scripts.git /tmp/forge/ComfyUI/custom_nodes/ComfyUI-Custom-Scripts
+[  1.6m] $ python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'
+[  1.7m] $ pip install -q addict future lmdb scikit-image yapf filterpy numba tqdm
+[  1.8m] $ pip install -q --no-deps --no-build-isolation basicsr
+[  1.8m]   exit 1   error: subprocess-exited-with-error
+  
+  × Preparing metadata (pyproject.toml) did not run successfully.
+  │ exit code: 1
+  ╰─> No available output.
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+error: metadata-generation-failed
+
+× Encountered error while generating package metadata.
+╰─> basicsr
+
+note: This is an issue with the package mentioned above, not pip.
+hint: See above for details.
+
+[  1.8m] $ pip install -q --no-deps --no-build-isolation facexlib gfpgan
+[  1.8m] $ sed -i 's/torchvision.transforms.functional_tensor/torchvision.transforms.functional/' $(python -c 'import basicsr,os;print(os.path.dirname(basicsr.__file__))')/data/degradations.py
+[  1.8m]   exit 2 Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import basicsr,os;print(os.path.dirname(basicsr.__file__))
+    ^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'basicsr'
+sed: can't read /data/degradations.py: No such file or directory
+
+[  1.8m] $ wget -q -O /tmp/forge/GFPGANv1.4.pth https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth
+[  1.8m] install done
+[  1.9m] model quality: Wan2.2-Animate-14B-Q3_K_M.gguf
+[  2.6m] model diffusion_models Wan2.2-Animate-14B-Q3_K_M.gguf 8.6 GB
+[  3.5m] model text_encoders umt5_xxl_fp16.safetensors 11.4 GB
+[  3.5m] model vae Wan2_1_VAE_bf16.safetensors 0.3 GB
+[  3.6m] model clip_vision clip_vision_h.safetensors 1.3 GB
+[  3.7m] model loras WanAnimate_relight_lora_fp16.safetensors 1.4 GB
+[  3.8m] model loras lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors 0.7 GB
+[  3.8m] $ df -h /tmp | tail -1
+[  3.8m] overlay         8.0T  5.6T  2.5T  70% /
+
+[  4.4m] ComfyUI ready: cuda:0 Tesla T4 : cudaMallocAsync
+[  4.5m] GPU capability (7, 5)
+[  4.5m] $ ffmpeg -y -loglevel error -framerate 16 -i /tmp/forge/fr_lunge_m/%04d.png -f lavfi -i anullsrc=r=44100:cl=stereo -c:v libx264 -pix_fmt yuv420p -crf 14 -c:a aac -shortest /tmp/forge/ComfyUI/input/lunge
+[ 32.7m] generated lunge_m20 in 28.2 min, polishing
+[ 32.7m] $ ffmpeg -y -loglevel error -i /kaggle/working/out/lunge_m20_raw.mp4 /tmp/forge/pa/%04d.png
+[ 32.8m] face repair: Traceback (most recent call last):
+  File "/tmp/forge/polish.py", line 4, in <module>
+    from gfpgan import GFPGANer
+  File "/usr/local/lib/python3.13/dist-packages/gfpgan/__init__.py", line 2, in <module>
+    from .archs import *
+  File "/usr/local/lib/python3.13/dist-packages/gfpgan/archs/__init__.py", line 2, in <module>
+    from basicsr.utils import scandir
+ModuleNotFoundError: No module named 'basicsr'
+[ 32.8m] $ ffmpeg -y -loglevel error -framerate 16 -i /tmp/forge/pa/%04d.png -vf 'scale=960:-2:flags=lanczos' -c:v libx264 -pix_fmt yuv420p -crf 17 -preset veryfast /kaggle/working/out/lunge_m20.mp4
+[ 32.8m] $ ffmpeg -y -loglevel error -i /kaggle/working/out/lunge_m20.mp4 -vf 'fps=3,scale=-1:360,tile=6x1' -frames:v 1 /kaggle/working/out/lunge_m20_frames.png
+[ 32.8m] DONE lunge_m20 in 28.2 min
+[ 32.8m] $ ffmpeg -y -loglevel error -framerate 16 -i /tmp/forge/fr_curl_db_m/%04d.png -f lavfi -i anullsrc=r=44100:cl=stereo -c:v libx264 -pix_fmt yuv420p -crf 14 -c:a aac -shortest /tmp/forge/ComfyUI/input/cur
+[ 60.4m] generated curl_db_m20 in 27.5 min, polishing
+[ 60.4m] $ ffmpeg -y -loglevel error -i /kaggle/working/out/curl_db_m20_raw.mp4 /tmp/forge/pa/%04d.png
+[ 60.4m] face repair: Traceback (most recent call last):
+  File "/tmp/forge/polish.py", line 4, in <module>
+    from gfpgan import GFPGANer
+  File "/usr/local/lib/python3.13/dist-packages/gfpgan/__init__.py", line 2, in <module>
+    from .archs import *
+  File "/usr/local/lib/python3.13/dist-packages/gfpgan/archs/__init__.py", line 2, in <module>
+    from basicsr.utils import scandir
+ModuleNotFoundError: No module named 'basicsr'
+[ 60.4m] $ ffmpeg -y -loglevel error -framerate 16 -i /tmp/forge/pa/%04d.png -vf 'scale=960:-2:flags=lanczos' -c:v libx264 -pix_fmt yuv420p -crf 17 -preset veryfast /kaggle/working/out/curl_db_m20.mp4
+[ 60.4m] $ ffmpeg -y -loglevel error -i /kaggle/working/out/curl_db_m20.mp4 -vf 'fps=3,scale=-1:360,tile=6x1' -frames:v 1 /kaggle/working/out/curl_db_m20_frames.png
+[ 60.4m] DONE curl_db_m20 in 27.6 min
+[ 60.4m] all done
