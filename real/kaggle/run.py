@@ -57,7 +57,8 @@ for name, url in nodes.items():
         sh(f"pip install -q -r {d}/requirements.txt", check=False)
 sh("python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'")
 sh("pip install -q addict future lmdb scikit-image yapf filterpy numba tqdm", check=False)
-sh("pip install -q --no-deps basicsr facexlib gfpgan", check=False)
+sh("pip install -q --no-deps --no-build-isolation basicsr", check=False)
+sh("pip install -q --no-deps --no-build-isolation facexlib gfpgan", check=False)
 sh("sed -i 's/torchvision.transforms.functional_tensor/torchvision.transforms.functional/' "
    "$(python -c 'import basicsr,os;print(os.path.dirname(basicsr.__file__))')/data/degradations.py", check=False)
 sh(f"wget -q -O {ROOT}/GFPGANv1.4.pth https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth", check=False)
