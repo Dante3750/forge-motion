@@ -2,7 +2,7 @@ name: Realistic demo inputs
 on:
   push:
     branches: [real-test]
-    paths: ["real/make_person.py", "real/jobs.json", "real/persons.json", ".github/workflows/real-inputs.yml"]
+    paths: ["real/make_person.py", "real/jobs.json", "real/jobs_test.json", "real/persons.json", ".github/workflows/real-inputs.yml"]
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
@@ -17,7 +17,7 @@ jobs:
         env: { CANDIDATES: "" }
         run: |
           git fetch -q origin real-inputs && git worktree add -q inp origin/real-inputs || mkdir -p inp
-          cp real/jobs.json inp/
+          cp real/jobs*.json inp/
           for p in $(python -c "import json;print(' '.join(sorted({j['person'] for j in json.load(open('real/jobs.json'))})))"); do
             [ -f "inp/$p" ] || python real/make_person.py "inp/$p"
           done

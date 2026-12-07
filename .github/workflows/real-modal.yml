@@ -22,7 +22,7 @@ jobs:
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-          FORGE_JOBS: ${{ inputs.jobs || 'jobs.json' }}
+          FORGE_JOBS: ${{ inputs.jobs || 'jobs_test.json' }}
           FORGE_QUANT: ${{ inputs.quant || 'Wan2.2-Animate-14B-Q8_0.gguf' }}
         run: |
           test -n "$MODAL_TOKEN_ID" || { echo "::error::MODAL_TOKEN_ID secret is missing"; exit 1; }
